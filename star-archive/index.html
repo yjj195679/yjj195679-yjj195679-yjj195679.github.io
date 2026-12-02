@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141b">
+<meta name="description" content="抽取历史名人与虚构旅人，建立你的星轨档案。">
+<title>星轨档案 · True Path M</title>
+<style>
+  :root{color-scheme:dark;--bg:#10141b;--surface:#181e28;--line:#303948;--text:#f6f0e6;--muted:#adb8c7;--gold:#f0cb83;--green:#a5e2cd;--serif:"Noto Serif SC","Songti SC",SimSun,Georgia,serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(70rem 42rem at 50% 9%,#1c2939 0,transparent 73%),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+  [hidden]{display:none!important}
+  .shell{width:min(1120px,calc(100% - 40px));margin:auto}
+  .header{border-bottom:1px solid var(--line);background:#10141be8}
+  .bar{display:flex;min-height:66px;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font:700 clamp(1.05rem,3vw,1.35rem) var(--serif);letter-spacing:.11em;display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+  .brand-symbol{color:var(--gold);font-size:1.4rem}
+  .header-actions,.actions,.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .button,.mode,.tabs button,.filter{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:#202734;color:var(--text);text-decoration:none;font-weight:620}
+  .button:hover,.mode:hover,.tabs button:hover,.filter:hover{border-color:#b1986c;background:#2b3340}
+  .button:disabled{opacity:.55;cursor:default}
+  .button.primary{background:var(--gold);border-color:var(--gold);color:#21190d}
+  .button.primary:hover{background:#ffe0a4}
+  .mode{color:var(--green);padding-inline:12px}
+  .mode[aria-pressed="false"]{color:var(--muted)}
+  .tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .tabs button{background:transparent;border:0;border-radius:0;color:var(--muted);position:relative;padding:14px 10px}
+  .tabs button[aria-current="page"]{color:var(--gold)}
+  .tabs button[aria-current="page"]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold)}
+  h1,h2,h3,p{margin:0}
+  h1,h2,h3{font-family:var(--serif);line-height:1.17}
+  h1{font-size:clamp(2.65rem,6.5vw,5.1rem);letter-spacing:.06em}
+  h2{font-size:clamp(1.75rem,4vw,2.45rem)}
+  h3{font-size:1.2rem}
+  .muted{color:var(--muted)}
+  .hero{isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;min-height:425px;gap:12px;padding:clamp(24px,6vw,65px);border:1px solid #4a4a49;border-radius:22px;background:linear-gradient(113deg,#18222d 19%,#161e2b 63%,#232436)}
+  #sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  .intro{position:relative}
+  .intro p{color:#c6cfdb;margin:15px 0 24px;max-width:34ch}
+  .intro .actions{margin-top:12px}
+  .pack-select{width:min(100%,25rem);min-height:44px;padding:7px 10px;border:1px solid #465264;border-radius:8px;background:#151c26}
+  .field{display:grid;gap:4px}
+  .field label{color:#cbd2dd;font-size:.875rem}
+  .pack-note{min-height:24px;margin:9px 0 0!important;font-size:.88rem}
+  .deck{position:relative;min-height:273px;display:grid;place-items:center;perspective:850px}
+  .deck-card{position:absolute;width:154px;aspect-ratio:2/3;display:grid;place-items:center;border:1px solid #a08a62;border-radius:13px;box-shadow:0 20px 64px #0009;background:linear-gradient(150deg,#232f42,#121721)}
+  .deck-card::before{content:"";position:absolute;inset:8px;border:1px solid #a08a6280;border-radius:7px}
+  .deck-card::after{content:"";position:absolute;inset:22px 8px;background:repeating-radial-gradient(ellipse at center,transparent 0 12px,#cfaa7138 13px 14px,transparent 15px 23px);border-radius:50%;transform:rotate(-30deg)}
+  .deck-card:nth-child(1){transform:translateX(-68px) rotate(-21deg);filter:brightness(.67)}
+  .deck-card:nth-child(2){transform:translateX(70px) rotate(20deg);filter:brightness(.78)}
+  .deck-card:nth-child(3){transform:translateY(-11px) rotate(-7deg);background:linear-gradient(150deg,#33445a,#182234 57%,#2b2942)}
+  .deck-card span{position:relative;z-index:1;color:#e9bf78;font:4.4rem/1 Georgia,serif;text-shadow:0 0 35px #e9bf78a8}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .stats div{display:grid;gap:2px;padding:13px 18px}
+  .stats div+div{border-left:1px solid var(--line)}
+  .stats strong{font-size:1.22rem;font-variant-numeric:tabular-nums}
+  .stats span{color:var(--muted);font-size:.85rem}
+  .panel-title{display:flex;align-items:start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .panel-title p{margin-top:7px}
+  .results{margin-top:22px}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:13px}
+  .results .card-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .card{--tier:#9fb2c7;position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:5px;min-width:0;min-height:197px;padding:10px;text-align:left;border:1px solid color-mix(in srgb,var(--tier) 58%,var(--line));border-radius:12px;background:radial-gradient(ellipse at 40% 37%,color-mix(in srgb,var(--tier) 21%,transparent),transparent 70%),#171e29;color:var(--text);overflow:hidden}
+  .card:hover{border-color:var(--tier);transform:translateY(-2px)}
+  .r1{--tier:#89d5bf}.r2{--tier:#a7b9ff}.r3{--tier:#e0aeeb}.r4{--tier:#f6ca79}
+  .card-top,.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .card-top{color:var(--tier);font-size:.75rem;font-weight:750;letter-spacing:.08em}
+  .card-bottom{display:grid}
+  .card-name{font-family:var(--serif);font-size:1.08rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .card-meta{color:#b5c1d1;font-size:.77rem}
+  canvas.emblem{display:block;width:100%;height:112px}
+  .card.back{place-items:center;grid-template-rows:1fr auto;text-align:center;background:repeating-linear-gradient(135deg,#1f293a 0 11px,#202d3e 12px 13px);border-color:#596273}
+  .card.back .mark{font-size:3rem;color:var(--gold)}
+  .card.back span:last-child{font-size:.87rem;color:#ddd7c8}
+  .result-card{animation:appear .29s ease both}
+  @keyframes appear{from{opacity:.45;transform:translateY(9px) scale(.95)}to{opacity:1;transform:none}}
+  .filters{margin-bottom:14px}
+  .filters input{flex:1 1 190px;min-width:0;min-height:43px;background:#151b25;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .filter[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+  .empty,.offer,.milestone{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:17px}
+  .empty{color:var(--muted);text-align:center;padding:35px 15px}
+  .offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .offer{display:grid;align-content:start;gap:11px}
+  .offer p,.milestone p{color:var(--muted)}
+  .offer .button{justify-self:start}
+  .cost{font-size:.92rem;color:var(--gold)}
+  .milestones{display:grid;gap:9px}
+  .milestone{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .milestone h3{margin-bottom:4px}
+  .milestone progress{display:block;width:min(100%,330px);height:8px;margin-top:8px;accent-color:var(--gold)}
+  .milestone small{color:var(--green)}
+  .footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:22px 0;color:var(--muted);font-size:.83rem}
+  dialog{width:min(450px,calc(100% - 28px));max-height:calc(100dvh - 30px);color:var(--text);background:#1a222e;border:1px solid #595565;border-radius:18px;padding:20px;box-shadow:0 25px 90px #0009;overflow:auto}
+  dialog::backdrop{background:#070a10bc;backdrop-filter:blur(4px)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .modal-head button{min-height:42px}
+  #detail-art{height:165px;margin:10px 0;background:#141b25;border-radius:12px}
+  .detail-note{margin-bottom:12px;color:#c0cad9}
+  .detail-top{color:var(--gold);margin-bottom:6px}
+  .attributes{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin:13px 0}
+  .attribute{display:grid;grid-template-columns:auto 1fr 26px;align-items:center;gap:5px;font-size:.82rem}
+  .attribute progress{width:100%;height:7px;accent-color:var(--gold)}
+  .toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 15px;border-radius:9px;background:#e9d398;color:#231b0f;font-weight:650;box-shadow:0 5px 30px #0008;pointer-events:none}
+  @media(max-width:720px){
+    .shell{width:calc(100% - 24px)}
+    .hero{grid-template-columns:1fr;gap:2px;padding:25px;min-height:0}
+    .deck{grid-row:1;min-height:190px}
+    .deck-card{width:104px;border-radius:9px}
+    .deck-card:nth-child(1){transform:translateX(-48px) rotate(-21deg)}
+    .deck-card:nth-child(2){transform:translateX(50px) rotate(20deg)}
+    .deck-card span{font-size:3rem}
+    .tabs{gap:9px;margin-bottom:14px;justify-content:space-between}
+    .tabs button{padding-inline:8px;white-space:nowrap}
+    .stats div{padding:10px}
+    .stats span{font-size:.73rem}
+    .offer-grid{grid-template-columns:1fr}
+    .results .card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+    .card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+  }
+  @media(max-width:385px){
+    .bar{gap:5px}.header-actions{gap:5px}.bar .button,.mode{padding-inline:7px;font-size:.82rem}
+    .hero{padding:18px}.tabs{gap:2px}.tabs button{padding-inline:6px}
+    .stats strong{font-size:1.05rem}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="shell bar">
+    <a class="brand" href="./" aria-label="星轨档案"><span class="brand-symbol" aria-hidden="true">✦</span>星轨档案</a>
+    <div class="header-actions">
+      <button class="mode" id="mode" type="button" aria-pressed="true" aria-label="自由模式">自由模式</button>
+      <a class="button" href="../">个人主页</a>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <nav class="tabs" aria-label="游戏导航">
+    <button type="button" data-view="open" aria-current="page">开包</button>
+    <button type="button" data-view="collection">图鉴</button>
+    <button type="button" data-view="milestones">成就</button>
+    <button type="button" data-view="market">补给站</button>
+  </nav>
+  <section id="view-open" aria-label="开包">
+    <div class="hero">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="intro">
+        <h1>星轨档案</h1>
+        <p>翻开来自不同时代的人物档案，收藏历史名人与虚构旅人。</p>
+        <div class="field"><label for="pack">档案包</label><select class="pack-select" id="pack"></select></div>
+        <div class="actions">
+          <button class="button primary" id="open-pack" type="button">开 1 包</button>
+          <button class="button" id="open-many" type="button">连开 10 包</button>
+        </div>
+        <p class="pack-note" id="pack-note"></p>
+      </div>
+      <div class="deck" aria-hidden="true">
+        <div class="deck-card"></div><div class="deck-card"></div><div class="deck-card"><span>✧</span></div>
+      </div>
+    </div>
+    <div class="stats" aria-label="当前存档统计">
+      <div><strong id="total-packs">0</strong><span>已开包</span></div>
+      <div><strong id="total-unique">0</strong><span>不同卡牌</span></div>
+      <div><strong id="total-legend">0</strong><span>传奇卡</span></div>
+      <div><strong id="total-credit">0</strong><span>星砂</span></div>
+    </div>
+    <section class="results" id="results" aria-labelledby="result-title" hidden>
+      <div class="panel-title">
+        <div><h2 id="result-title" tabindex="-1">本次开包</h2><p id="result-count" class="muted" aria-live="polite"></p></div>
+        <div class="actions"><button class="button" id="reveal-all" type="button">全部翻开</button><button class="button" id="browse-result" type="button" hidden>浏览全部</button></div>
+      </div>
+      <div class="card-grid" id="result-grid"></div>
+    </section>
+  </section>
+  <section id="view-collection" aria-labelledby="collection-title" hidden>
+    <div class="panel-title">
+      <div><h2 id="collection-title">图鉴</h2><p class="muted" id="collection-count" aria-live="polite"></p></div>
+      <button class="button" id="unlock-all" type="button">解锁全部卡牌</button>
+    </div>
+    <div class="filters" id="filters">
+      <input id="search" type="search" placeholder="搜索人物、年代或职业" aria-label="搜索图鉴">
+      <button class="filter" type="button" data-tier="" aria-pressed="true">全部</button>
+      <button class="filter" type="button" data-tier="0" aria-pressed="false">N</button>
+      <button class="filter" type="button" data-tier="1" aria-pressed="false">R</button>
+      <button class="filter" type="button" data-tier="2" aria-pressed="false">SR</button>
+      <button class="filter" type="button" data-tier="3" aria-pressed="false">SSR</button>
+      <button class="filter" type="button" data-tier="4" aria-pressed="false">UR</button>
+      <button class="filter" id="favorites" type="button" aria-pressed="false">仅收藏</button>
+    </div>
+    <p class="empty" id="empty" hidden></p>
+    <div class="card-grid" id="collection-grid"></div>
+    <div class="actions" style="margin-top:14px"><button class="button" id="more" type="button" hidden>加载更多</button></div>
+  </section>
+  <section id="view-milestones" aria-labelledby="milestone-title" hidden>
+    <div class="panel-title"><div><h2 id="milestone-title">成就</h2><p class="muted" id="milestone-count"></p></div></div>
+    <div class="milestones" id="milestone-list"></div>
+  </section>
+  <section id="view-market" aria-labelledby="market-title" hidden>
+    <div class="panel-title"><div><h2 id="market-title">补给站</h2><p class="muted" id="market-note"></p></div></div>
+    <div class="offer-grid" id="offer-grid"></div>
+  </section>
+  <footer class="footer"><span>进度保存在当前浏览器</span><span>历史人物卡牌属性为游戏设定</span></footer>
+</main>
+<dialog id="detail" aria-labelledby="detail-name">
+  <div class="modal-head"><div class="detail-top" id="detail-tier"></div><form method="dialog"><button class="button" type="submit" autofocus>关闭</button></form></div>
+  <h2 id="detail-name"></h2>
+  <canvas class="emblem" id="detail-art" aria-hidden="true"></canvas>
+  <p class="detail-note" id="detail-meta"></p>
+  <p id="detail-description"></p>
+  <div class="attributes" id="attributes"></div>
+  <div class="actions"><button class="button" id="favorite-card" type="button" aria-pressed="false">收藏</button><button class="button" id="copy-card" type="button">分享卡牌</button></div>
+</dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+<script src="./app.js" defer></script>
+</body>
+</html>

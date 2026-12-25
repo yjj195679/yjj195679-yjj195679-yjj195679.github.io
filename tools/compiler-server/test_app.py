@@ -54,6 +54,8 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(r.headers['access-control-allow-private-network'], 'true')
         self.assertEqual(self.client.post('/api/stop', json={}, auth=self.auth,
             headers={'Origin':'https://untrusted.example'}).status_code, 403)
+        self.assertEqual(self.client.post('/api/stop', json={}, auth=self.auth,
+            headers={'Origin':'https://iz2ze7ctyv63iadmgm9iarz.tail655bb5.ts.net'}).status_code, 200)
 
     def test_build_then_run_and_expired_result(self):
         def docker(folder, command, timeout, writable=False):

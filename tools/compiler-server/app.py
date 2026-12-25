@@ -26,7 +26,8 @@ IMAGE = os.environ.get('COMPILER_IMAGE', 'local/online-compiler:ubuntu24.04')
 MODEL = os.environ.get('DEEPSEEK_MODEL', 'deepseek-flash')
 KEY = os.environ.get('DEEPSEEK_API_KEY', '')
 PASSWORD = (BASE / 'password').read_text().strip()
-ALLOWED = ['https://1956799.xyz', 'https://www.1956799.xyz', 'https://yjj195679.github.io']
+ALLOWED = ['https://1956799.xyz', 'https://www.1956799.xyz', 'https://yjj195679.github.io',
+           'https://iz2ze7ctyv63iadmgm9iarz.tail655bb5.ts.net']
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 cors_options = dict(allow_origins=ALLOWED, allow_credentials=False,
                     allow_methods=['GET', 'POST', 'OPTIONS'],

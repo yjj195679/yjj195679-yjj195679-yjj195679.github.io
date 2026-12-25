@@ -11,6 +11,10 @@ IMAGE = os.environ.get("COMPILER_IMAGE", "")
 if not IMAGE or "@sha256:" not in IMAGE:
     raise SystemExit("COMPILER_IMAGE must specify a verified image digest")
 ORIGINS = {"https://1956799.xyz", "https://www.1956799.xyz"}
+PRIVATE_ORIGIN = os.environ.get("COMPILER_PRIVATE_ORIGIN", "")
+if PRIVATE_ORIGIN.startswith("https://") and PRIVATE_ORIGIN.endswith(".ts.net"):
+    ORIGINS.add(PRIVATE_ORIGIN)
+STATIC = Path(__file__).resolve().parent / "static"
 LANG = {"cpp17": ("g++", "c++17", "cpp"), "cpp20": ("g++", "c++20", "cpp"),
         "cpp23": ("g++", "c++23", "cpp"), "c11": ("gcc", "c11", "c")}
 LOCK = threading.BoundedSemaphore(1)
@@ -125,6 +129,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+    def do_GET(self):
+        routes = {"/": ("cpp-workbench.html", "text/html; charset=utf-8"),
+                  "/cpp-workbench.html": ("cpp-workbench.html", "text/html; charset=utf-8"),
+                  "/js/cpp-workbench.js": ("cpp-workbench.js", "application/javascript; charset=utf-8")}
+        entry = routes.get(self.path)
+        if entry is None:
+            self.respond(404, {"error":"接口不存在"}); return
+        try:
+            data = (STATIC / entry[0]).read_bytes()
+        except OSError:
+            self.respond(503, {"error":"工作台尚未部署"}); return
+        self.send_response(200)
+        self.send_header("Content-Type", entry[1])
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Content-Length",str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
     def do_OPTIONS(self):
         if self.path != "/api/run" or self.headers.get("Origin") not in ORIGINS:
             self.respond(403, {"error":"禁止访问"})

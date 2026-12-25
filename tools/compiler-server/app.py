@@ -1,6 +1,7 @@
 """个人 C/C++ 工作台；密钥仅从服务器环境读取。"""
 import base64
 import json
+import hashlib
 import inspect
 import os
 import secrets
@@ -103,6 +104,11 @@ def javascript():
     return FileResponse(ASSETS / 'compiler.js', media_type='application/javascript')
 
 
+@app.get('/js/compiler-learning.js')
+def learning_javascript():
+    return FileResponse(ASSETS / 'compiler-learning.js', media_type='application/javascript')
+
+
 @app.get('/api/session')
 def session(_=Depends(auth)):
     return {'ok': True, 'model': MODEL, 'thinking': True,
@@ -130,14 +136,17 @@ def docker_job(folder, command, timeout, writable=False):
     with active_lock:
         active_container = name
     started = time.monotonic()
+    timed_out = False
     try:
         result = subprocess.run(args, capture_output=True, text=True, errors='replace', timeout=timeout)
         return result.returncode, (result.stdout + result.stderr)[:48000], round((time.monotonic()-started)*1000)
     except subprocess.TimeoutExpired:
+        timed_out = True
         return 124, '任务超过时间限制，已终止。', round((time.monotonic()-started)*1000)
     finally:
-        subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, timeout=10)
+        if timed_out:
+            subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=10)
         with active_lock:
             active_container = None
 
@@ -148,6 +157,10 @@ def compile_source(req):
                'cpp20': ('main.cpp', 'g++', '-std=c++20')}
     if req.language not in configs:
         raise HTTPException(400, '不支持的语言标准')
+    fingerprint = hashlib.sha256((req.language + '\0' + req.code).encode()).hexdigest()
+    for existing_id, entry in builds.items():
+        if entry.get('fingerprint') == fingerprint and time.monotonic()-entry['created'] < 1800 and (entry['folder']/'main').exists():
+            return {'ok': True, 'build_id': existing_id, 'output': entry.get('diagnostics',''), 'exit_code': 0, 'duration_ms': 0, 'cache_hit': True}
     prune_builds()
     folder = Path(tempfile.mkdtemp(prefix='tpm-build-'))
     os.chown(folder, 65534, 65534)
@@ -163,7 +176,7 @@ def compile_source(req):
         rc, output, duration = docker_job(folder, command, 22, writable=True)
         if rc == 0 and (folder / 'main').is_file():
             build_id = uuid.uuid4().hex
-            builds[build_id] = {'folder': folder, 'created': time.monotonic()}
+            builds[build_id] = {'folder': folder, 'created': time.monotonic(), 'fingerprint': fingerprint, 'diagnostics': output}
             return {'ok': True, 'build_id': build_id, 'output': output,
                     'exit_code': 0, 'duration_ms': duration}
         shutil.rmtree(folder, ignore_errors=True)

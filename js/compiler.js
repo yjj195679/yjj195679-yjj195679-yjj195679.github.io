@@ -191,10 +191,10 @@
     const file=current();setBusy(true,action==='run'?'正在运行…':'正在编译…');
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),40000);
     try {
-      if(action!=='run'){
+      if(action!=='run' && !(action==='buildrun' && file.buildId && file.builtCode===editor.value && Date.now()-(file.builtAt||0)<1700000)){
         showPane('diagnostics');const response=await request('/api/build',{code:editor.value,language:file.language},controller.signal);const result=await response.json();renderDiagnostics(result);
         if(!result.ok){setStatus('编译失败，请查看编译信息');return;}
-        file.buildId=result.build_id;file.builtCode=editor.value;
+        file.buildId=result.build_id;file.builtCode=editor.value;file.builtAt=Date.now();
         if(action==='build'){setStatus('编译成功，可以运行');return;}
       }
       if(!file.buildId || file.builtCode!==editor.value)throw new Error('当前代码尚未编译，或编译后已修改。请先编译，或点击「编译运行」。');
@@ -276,5 +276,13 @@
   $('ai-form').onsubmit=e=>{e.preventDefault();ask($('question').value);};
   document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>ask(b.dataset.ask));
   $('ai-cancel').onclick=()=>aiController?.abort();
+  document.addEventListener('tpm:load-example',event=>{
+    if(busy)return toast('请先停止或等待当前任务。');
+    const lesson=event.detail;
+    if(!lesson||typeof lesson.code!=='string')return;
+    applyCode(lesson.code);current().language='cpp17';$('language').value='cpp17';
+    current().stdin=lesson.input||'';$('stdin').value=current().stdin;
+    $('status-language').textContent='C++17';renderFiles();save();setStatus('已载入教程示例：'+lesson.title);
+  });
   activate(activeId);
 })();

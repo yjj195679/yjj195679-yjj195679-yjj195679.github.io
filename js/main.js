@@ -114,6 +114,12 @@
 
   const menuButton = select("#menu-toggle");
   const nav = select("#site-nav");
+  if (nav && !nav.querySelector('a[href$="compiler.html"]')) {
+    const compilerLink = document.createElement('a');
+    compilerLink.href = isEnglish ? '../compiler.html' : 'compiler.html';
+    compilerLink.textContent = isEnglish ? 'C/C++ IDE' : '机试工作台';
+    nav.insertBefore(compilerLink, nav.querySelector('a[href*="github.com"]'));
+  }
   const closeMenu = ({ restoreFocus = false } = {}) => {
     if (!menuButton || !nav) return;
     menuButton.setAttribute("aria-expanded", "false");
@@ -553,6 +559,7 @@
           ["Project 03", "Reserved project space", "projects.html#project-3", "project"],
           ["Method", "Define, develop, and verify", "education.html", "reason test review"],
           ["Study", "Understand, connect, and apply", "courses.html", "learning notes"],
+          ["C/C++ IDE", "Compile, run and DeepSeek thinking assistant", "../compiler.html", "compiler programming devcpp"],
           ["Politics handbook", "Concepts, history and review · Chinese", "../politics.html", "politics history philosophy"],
           ["408 handbook", "Detailed four-subject handbook · Chinese", "../408-handbook.html", "408 handbook"],
           ["408 review", "Concepts and explanations · Chinese", "../408.html", "408 data structures computer organization operating systems networks"],
@@ -570,6 +577,7 @@
           ["项目三", "预留项目位置", "projects.html#project-3", "项目"],
           ["方法", "定义、推演与验证", "education.html", "思路 检验 复盘"],
           ["学习", "理解、联结与应用", "courses.html", "学习 笔记"],
+          ["C/C++ 机试工作台", "编译、运行与 DeepSeek 深度思考助教", "compiler.html", "机试 编程 C C++ devcpp 编译器"],
           ["政治知识点", "完整知识、会议政策对照与分色重点", "politics.html", "政治 马原 史纲 毛中特 思法 习思想 会议 知识点"],
           ["408 系统手册", "四科知识脉络、详细原理与分色重点", "408-handbook.html", "408 系统 手册 数据结构 计组 操作系统 网络"],
           ["408 易错辨析", "个人错题、易错易混与冷门考点", "408.html", "408 数据结构 计组 操作系统 网络 知识点 解析"],
@@ -855,5 +863,6 @@
   if (document.readyState === "complete") stabilizeInitialHash();
   else window.addEventListener("load", stabilizeInitialHash, { once: true });
 })();
+
 
 

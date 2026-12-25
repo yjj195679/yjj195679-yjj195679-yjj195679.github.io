@@ -1,0 +1,4 @@
+password
+*.env
+__pycache__/
+web/
